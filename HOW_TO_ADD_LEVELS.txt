@@ -1,0 +1,41 @@
+GOPAL BHAR DHADHA - HOW TO ADD NEW LEVELS (no Play Store update needed)
+=======================================================================
+
+ADMIN PANEL
+  https://gopal-bhar-dhadha.rkpandahappy.workers.dev/admin/
+  Sign in with your admin password (the one you saved in Cloudflare as ADMIN_PASSWORD).
+
+ADD A LEVEL
+  1. Pick the tab: "Outsmart the King" or "Brain Challenge".
+  2. Click "Add a new level".
+  3. Fill all 10 riddles: question, 4 answers and a short "why",
+     each in Bengali AND English. Tick the right answer
+     (the game shuffles the answers by itself).
+  4. Click Publish. Players see it within about 10 minutes
+     (next time they open the game, marked NEW for 3 weeks).
+  Your draft is saved in this browser until you publish.
+
+RULES
+  - Exactly 10 riddles per level, or the game skips that level.
+  - Never reorder levels. Players' stars are saved by level number.
+  - You can edit any published level, but only the LAST level can be removed.
+  - Online levels come after the built-in ones
+    (King: after level 30, Brain: after level 20), in their own group
+    ("New Court" / "New Puzzles" - you can rename it in the panel).
+
+FEEDBACK
+  The "Feedback" tab shows messages players send from More > Send feedback.
+  Only you can see them. Delete them with the bin button.
+
+WHERE THINGS LIVE
+  Website + level files: GitHub repo rkpandahappy-eng/gopal-bhar-dhadha
+    levels/king.json, levels/brain.json  (the panel writes these for you)
+  Privacy policy: https://rkpandahappy-eng.github.io/gopal-bhar-dhadha/privacy-policy.html
+  Admin + feedback: Cloudflare Worker "gopal-bhar-dhadha" (free plan),
+    secrets ADMIN_PASSWORD and GITHUB_TOKEN, database gopal-bhar-dhadha-feedback.
+
+IF PUBLISH STOPS WORKING
+  The GitHub token has probably expired. Make a new fine-grained token on
+  GitHub (this repo only, Contents: Read and write), then in Cloudflare open
+  Workers > gopal-bhar-dhadha > Settings > Variables and secrets and replace
+  GITHUB_TOKEN.
