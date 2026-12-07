@@ -1,0 +1,9 @@
+{
+ "id": "ntest1",
+ "on": true,
+ "message": {
+  "bn": "শুভ উৎসব! নতুন ধাঁধা এসেছে।",
+  "en": "Happy festival! New riddles added."
+ },
+ "until": ""
+}

@@ -1,0 +1,112 @@
+{
+ "stories": [
+  {
+   "title": {
+    "bn": "পরীক্ষার গল্প",
+    "en": "Test story"
+   },
+   "a": {
+    "text": {
+     "bn": "গোপাল রাজসভায় এলেন।",
+     "en": "Gopal comes to court."
+    },
+    "question": {
+     "bn": "গোপাল কী করবেন?",
+     "en": "What should Gopal do?"
+    },
+    "right": 1,
+    "choices": [
+     {
+      "text": {
+       "bn": "পথ 0",
+       "en": "Path 0"
+      },
+      "fail": {
+       "bn": "ভুল 0",
+       "en": "Wrong path 0: the Raja frowns."
+      }
+     },
+     {
+      "text": {
+       "bn": "পথ 1",
+       "en": "Path 1"
+      },
+      "fail": {
+       "bn": "ভুল 1",
+       "en": "Wrong path 1: the Raja frowns."
+      }
+     },
+     {
+      "text": {
+       "bn": "পথ 2",
+       "en": "Path 2"
+      },
+      "fail": {
+       "bn": "ভুল 2",
+       "en": "Wrong path 2: the Raja frowns."
+      }
+     }
+    ]
+   },
+   "b": {
+    "text": {
+     "bn": "গোপাল রাজসভায় এলেন।",
+     "en": "Gopal comes to court."
+    },
+    "question": {
+     "bn": "গোপাল কী করবেন?",
+     "en": "What should Gopal do?"
+    },
+    "right": 2,
+    "choices": [
+     {
+      "text": {
+       "bn": "পথ 0",
+       "en": "Path 0"
+      },
+      "fail": {
+       "bn": "ভুল 0",
+       "en": "Wrong path 0: the Raja frowns."
+      }
+     },
+     {
+      "text": {
+       "bn": "পথ 1",
+       "en": "Path 1"
+      },
+      "fail": {
+       "bn": "ভুল 1",
+       "en": "Wrong path 1: the Raja frowns."
+      }
+     },
+     {
+      "text": {
+       "bn": "পথ 2",
+       "en": "Path 2"
+      },
+      "fail": {
+       "bn": "ভুল 2",
+       "en": "Wrong path 2: the Raja frowns."
+      }
+     }
+    ]
+   },
+   "good": {
+    "text": {
+     "bn": "সবাই খুশি।",
+     "en": "Everyone is happy."
+    },
+    "reply": {
+     "bn": "গোপাল বললেন, হা হা!",
+     "en": "Gopal says: ha ha!"
+    }
+   },
+   "pics": {
+    "a": "pics/test-a.webp",
+    "b": "pics/test-b.webp",
+    "good": "pics/test-good.webp",
+    "bad": "pics/test-bad.webp"
+   }
+  }
+ ]
+}
