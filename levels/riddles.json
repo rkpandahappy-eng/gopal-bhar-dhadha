@@ -4,5 +4,445 @@
   "en": "New Riddles"
  },
  "art": "world_village",
- "levels": []
+ "levels": [
+  {
+   "title": {
+    "bn": "পরীক্ষা  title",
+    "en": "Test title"
+   },
+   "riddles": [
+    {
+     "title": {
+      "bn": "পরীক্ষা 0 title",
+      "en": "Test riddles.0.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 0 scene",
+      "en": "Test riddles.0.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 0 question",
+      "en": "Test riddles.0.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 0-0 0",
+       "en": "Test riddles.0.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 0-1 1",
+       "en": "Test riddles.0.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 0-2 2",
+       "en": "Test riddles.0.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 0-3 3",
+       "en": "Test riddles.0.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 0 hint",
+      "en": "Test riddles.0.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 0 reply",
+      "en": "Test riddles.0.reply"
+     },
+     "pic": "pics/map-1-mxd32uxf-riddles-0-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 1 title",
+      "en": "Test riddles.1.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 1 scene",
+      "en": "Test riddles.1.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 1 question",
+      "en": "Test riddles.1.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 1-0 0",
+       "en": "Test riddles.1.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 1-1 1",
+       "en": "Test riddles.1.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 1-2 2",
+       "en": "Test riddles.1.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 1-3 3",
+       "en": "Test riddles.1.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 1 hint",
+      "en": "Test riddles.1.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 1 reply",
+      "en": "Test riddles.1.reply"
+     },
+     "pic": "pics/map-1-mxd32vdm-riddles-1-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 2 title",
+      "en": "Test riddles.2.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 2 scene",
+      "en": "Test riddles.2.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 2 question",
+      "en": "Test riddles.2.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 2-0 0",
+       "en": "Test riddles.2.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 2-1 1",
+       "en": "Test riddles.2.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 2-2 2",
+       "en": "Test riddles.2.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 2-3 3",
+       "en": "Test riddles.2.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 2 hint",
+      "en": "Test riddles.2.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 2 reply",
+      "en": "Test riddles.2.reply"
+     },
+     "pic": "pics/map-1-mxd32w5g-riddles-2-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 3 title",
+      "en": "Test riddles.3.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 3 scene",
+      "en": "Test riddles.3.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 3 question",
+      "en": "Test riddles.3.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 3-0 0",
+       "en": "Test riddles.3.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 3-1 1",
+       "en": "Test riddles.3.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 3-2 2",
+       "en": "Test riddles.3.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 3-3 3",
+       "en": "Test riddles.3.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 3 hint",
+      "en": "Test riddles.3.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 3 reply",
+      "en": "Test riddles.3.reply"
+     },
+     "pic": "pics/map-1-mxd32wx9-riddles-3-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 4 title",
+      "en": "Test riddles.4.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 4 scene",
+      "en": "Test riddles.4.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 4 question",
+      "en": "Test riddles.4.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 4-0 0",
+       "en": "Test riddles.4.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 4-1 1",
+       "en": "Test riddles.4.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 4-2 2",
+       "en": "Test riddles.4.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 4-3 3",
+       "en": "Test riddles.4.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 4 hint",
+      "en": "Test riddles.4.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 4 reply",
+      "en": "Test riddles.4.reply"
+     },
+     "pic": "pics/map-1-mxd32xp2-riddles-4-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 5 title",
+      "en": "Test riddles.5.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 5 scene",
+      "en": "Test riddles.5.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 5 question",
+      "en": "Test riddles.5.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 5-0 0",
+       "en": "Test riddles.5.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 5-1 1",
+       "en": "Test riddles.5.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 5-2 2",
+       "en": "Test riddles.5.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 5-3 3",
+       "en": "Test riddles.5.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 5 hint",
+      "en": "Test riddles.5.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 5 reply",
+      "en": "Test riddles.5.reply"
+     },
+     "pic": "pics/map-1-mxd32ygt-riddles-5-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 6 title",
+      "en": "Test riddles.6.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 6 scene",
+      "en": "Test riddles.6.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 6 question",
+      "en": "Test riddles.6.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 6-0 0",
+       "en": "Test riddles.6.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 6-1 1",
+       "en": "Test riddles.6.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 6-2 2",
+       "en": "Test riddles.6.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 6-3 3",
+       "en": "Test riddles.6.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 6 hint",
+      "en": "Test riddles.6.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 6 reply",
+      "en": "Test riddles.6.reply"
+     },
+     "pic": "pics/map-1-mxd32z8n-riddles-6-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 7 title",
+      "en": "Test riddles.7.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 7 scene",
+      "en": "Test riddles.7.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 7 question",
+      "en": "Test riddles.7.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 7-0 0",
+       "en": "Test riddles.7.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 7-1 1",
+       "en": "Test riddles.7.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 7-2 2",
+       "en": "Test riddles.7.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 7-3 3",
+       "en": "Test riddles.7.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 7 hint",
+      "en": "Test riddles.7.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 7 reply",
+      "en": "Test riddles.7.reply"
+     },
+     "pic": "pics/map-1-mxd3300d-riddles-7-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 8 title",
+      "en": "Test riddles.8.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 8 scene",
+      "en": "Test riddles.8.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 8 question",
+      "en": "Test riddles.8.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 8-0 0",
+       "en": "Test riddles.8.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 8-1 1",
+       "en": "Test riddles.8.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 8-2 2",
+       "en": "Test riddles.8.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 8-3 3",
+       "en": "Test riddles.8.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 8 hint",
+      "en": "Test riddles.8.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 8 reply",
+      "en": "Test riddles.8.reply"
+     },
+     "pic": "pics/map-1-mxd330s6-riddles-8-pic.webp",
+     "difficulty": "medium"
+    },
+    {
+     "title": {
+      "bn": "পরীক্ষা 9 title",
+      "en": "Test riddles.9.title"
+     },
+     "scene": {
+      "bn": "পরীক্ষা 9 scene",
+      "en": "Test riddles.9.scene"
+     },
+     "question": {
+      "bn": "পরীক্ষা 9 question",
+      "en": "Test riddles.9.question"
+     },
+     "choices": [
+      {
+       "bn": "পরীক্ষা 9-0 0",
+       "en": "Test riddles.9.choices.0"
+      },
+      {
+       "bn": "পরীক্ষা 9-1 1",
+       "en": "Test riddles.9.choices.1"
+      },
+      {
+       "bn": "পরীক্ষা 9-2 2",
+       "en": "Test riddles.9.choices.2"
+      },
+      {
+       "bn": "পরীক্ষা 9-3 3",
+       "en": "Test riddles.9.choices.3"
+      }
+     ],
+     "answer": 0,
+     "hint": {
+      "bn": "পরীক্ষা 9 hint",
+      "en": "Test riddles.9.hint"
+     },
+     "reply": {
+      "bn": "পরীক্ষা 9 reply",
+      "en": "Test riddles.9.reply"
+     },
+     "pic": "pics/map-1-mxd331ke-riddles-9-pic.webp",
+     "difficulty": "medium"
+    }
+   ],
+   "added": "2026-12-07"
+  }
+ ]
 }
