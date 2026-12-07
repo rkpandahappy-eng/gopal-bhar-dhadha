@@ -29,9 +29,10 @@ import { readerRoute, adminReaderRoute, ReaderError } from './readers.js';
 const DEFAULT_REPO = 'rkpandahappy-eng/gopal-bhar-dhadha';
 const BRANCH = 'main';
 
-// The admin may change only the two online level files (no pictures).
-const DATA_FILE = /^levels\/(king|brain)\.json$/;
-const IMAGE_FILE = /^$a/; // pictures are not allowed
+// The admin may change only the online content files, and add pictures
+// (WebP, made smaller in the browser) under pics/.
+const DATA_FILE = /^levels\/(king|brain|daily|news|riddles|stories|events)\.json$/;
+const IMAGE_FILE = /^pics\/[a-z0-9-]{3,60}\.webp$/;
 const MAX_TEXT_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 900 * 1024;
 const MAX_IMAGES = 10;

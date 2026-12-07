@@ -158,3 +158,10 @@ table.liked th:not(:first-child), table.liked td:not(:first-child) { text-align:
 .back { margin: 8px 0; }
 textarea { width: 100%; box-sizing: border-box; font: inherit; }
 @media (max-width: 640px) { .row2 { grid-template-columns: 1fr; } .row3 { grid-template-columns: auto 1fr; } .row3 input:last-child { grid-column: 2; } }
+
+/* pictures and selects in the content forms */
+.pic .photo img { width: 200px; height: 125px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+.item { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
+.tabs { flex-wrap: wrap; }
+@media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }

@@ -1,7 +1,12 @@
-// Gopal Bhar Dhadha admin panel: add and edit online levels for "Outsmart the
-// King" and "Brain Challenge", and read players' feedback. Levels are saved to
-// GitHub (levels/king.json, levels/brain.json) through /api/publish; the game
-// downloads them from GitHub Pages and adds them after its built-in levels.
+// Gopal Bhar Dhadha admin panel: add online content to the game and read
+// players' feedback. Everything is saved to GitHub (levels/*.json, pictures
+// in pics/) through /api/publish; the game downloads it from GitHub Pages.
+//   King / Brain   extra quiz levels after the built-in ones
+//   Daily          a riddle for chosen days (replaces the built-in daily riddle)
+//   Map riddles    new levels for the main riddle map (one extra world)
+//   Stories        new branching stories (4 pictures each)
+//   Events         festival levels that can be played only between two dates
+//   News           a message shown once on the home screen
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const app = $('#app');
@@ -19,7 +24,27 @@ const h = (v) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 let S = null; // { repo, sha, data: { king: {...}, brain: {...} } }
-let tab = { '#brain': 'brain', '#feedback': 'feedback' }[location.hash] || 'king';
+// Every online file the panel edits, and what it holds when it is new.
+const FILES = {
+  king: 'levels/king.json',
+  brain: 'levels/brain.json',
+  daily: 'levels/daily.json',
+  riddles: 'levels/riddles.json',
+  stories: 'levels/stories.json',
+  events: 'levels/events.json',
+  news: 'levels/news.json',
+};
+const EMPTY = {
+  king: () => ({ court: { ...MODES.king.court }, levels: [] }),
+  brain: () => ({ court: { ...MODES.brain.court }, levels: [] }),
+  daily: () => ({ days: {} }),
+  riddles: () => ({ world: { bn: 'নতুন ধাঁধা', en: 'New Riddles' }, art: 'world_village', levels: [] }),
+  stories: () => ({ stories: [] }),
+  events: () => ({ events: [] }),
+  news: () => ({ id: '', on: false, message: { bn: '', en: '' }, until: '' }),
+};
+const TABS = [...Object.keys(FILES), 'feedback'];
+let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'king';
 let dirty = false;
 let password = '';
 try { password = sessionStorage.getItem('admin_pw') || ''; } catch { /* private mode */ }
@@ -66,18 +91,12 @@ async function api(path, { method = 'GET', body } = {}) {
 
 const raw = (path) => `${S.rawBase || `https://raw.githubusercontent.com/${S.repo}/`}${S.sha}/${path}`;
 
-function emptyFile(mode) {
-  return { court: { ...MODES[mode].court }, levels: [] };
-}
-
 async function loadData() {
   const out = {};
-  for (const mode of Object.keys(MODES)) {
-    const res = await fetch(raw(MODES[mode].file), { cache: 'no-store' });
-    out[mode] = res.ok ? await res.json() : emptyFile(mode);
-    if (!Array.isArray(out[mode].levels)) out[mode].levels = [];
-    if (!out[mode].court) out[mode].court = { ...MODES[mode].court };
-  }
+  await Promise.all(Object.keys(FILES).map(async (key) => {
+    const res = await fetch(raw(FILES[key]), { cache: 'no-store' });
+    out[key] = { ...EMPTY[key](), ...(res.ok ? await res.json() : {}) };
+  }));
   S.data = out;
 }
 
@@ -139,7 +158,9 @@ document.addEventListener('click', (e) => {
 
 function show() {
   for (const a of document.querySelectorAll('[data-tab]')) a.classList.toggle('on', a.dataset.tab === tab);
-  return tab === 'feedback' ? showFeedback() : showLevels(tab);
+  const views = { feedback: showFeedback, daily: showDaily, riddles: showMapRiddles,
+    stories: showStories, events: showEvents, news: showNews };
+  return (views[tab] || (() => showLevels(tab)))();
 }
 
 // ---------------------------------------------------------------- level list
@@ -325,15 +346,17 @@ function check(lv) {
   return out;
 }
 
-async function publish(mode, nextFile, message) {
+/** Saves one online file (and any new pictures) to GitHub. */
+async function publish(key, nextFile, message, images = {}) {
   try {
     const text = `${JSON.stringify(nextFile, null, 1)}\n`;
+    if (Object.keys(images).length) toast('Uploading pictures…', 60000);
     const res = await api('publish', {
       method: 'POST',
-      body: { base_sha: S.sha, message, files: { [MODES[mode].file]: text } },
+      body: { base_sha: S.sha, message, files: { [FILES[key]]: text }, images },
     });
     S.sha = res.sha;
-    S.data[mode] = nextFile;
+    S.data[key] = nextFile;
     dirty = false;
     toast('Published. Players get it in about 10 minutes.');
     show();
@@ -348,6 +371,623 @@ async function publish(mode, nextFile, message) {
     toast(`Could not publish: ${e.code} ${e.message || ''}`, 9000);
     return false;
   }
+}
+
+// ---------------------------------------------------------------- shared form tools
+
+const getPath = (o, path) => path.split('.').reduce((v, k) => (v == null ? v : v[k]), o);
+function setPath(o, path, value) {
+  const keys = path.split('.');
+  let v = o;
+  keys.slice(0, -1).forEach((k, i) => {
+    if (v[k] == null) v[k] = /^\d+$/.test(keys[i + 1]) ? [] : {};
+    v = v[k];
+  });
+  v[keys[keys.length - 1]] = value;
+}
+
+/** Bengali + English boxes for one piece of text. */
+function pair(label, f, val = {}, { area = false, rows = 2, help = '' } = {}) {
+  const box = (lang) => area
+    ? `<textarea data-f="${f}.${lang}" rows="${rows}">${h(val[lang])}</textarea>`
+    : `<input data-f="${f}.${lang}" value="${h(val[lang])}">`;
+  return `<div class="row2">
+    <div class="field"><label>${label} (Bengali)</label>${box('bn')}</div>
+    <div class="field"><label>${label} (English)</label>${box('en')}</div></div>
+    ${help ? `<p class="muted small">${help}</p>` : ''}`;
+}
+
+/** Four answers with a "right" tick, saved as choices + answer. */
+function answers(prefix, choices, right, { textKey = '' } = {}) {
+  return choices.map((c, j) => {
+    const v = textKey ? (c[textKey] || {}) : c;
+    const f = `${prefix}.choices.${j}${textKey ? `.${textKey}` : ''}`;
+    return `<div class="row3">
+      <label class="pick"><input type="radio" name="r_${prefix}" data-r="${prefix}.answer" value="${j}" ${right === j ? 'checked' : ''}> right</label>
+      <input data-f="${f}.bn" placeholder="Answer ${j + 1} (Bengali)" value="${h(v.bn)}">
+      <input data-f="${f}.en" placeholder="Answer ${j + 1} (English)" value="${h(v.en)}">
+    </div>`;
+  }).join('');
+}
+
+// Pictures picked in the open form, not yet published: field → { path, b64, url }.
+let pend = {};
+
+/** A picture box: preview, file picker and an optional "remove" button. */
+function picBox(f, current, { label = 'Picture', optional = true } = {}) {
+  const shown = pend[f]?.url || (current ? raw(current) : '');
+  return `<div class="field pic" data-pic="${f}" data-cur="${h(current || '')}">
+    <label>${label}${optional ? ' (optional)' : ''}</label>
+    <div class="photo">
+      <img src="${h(shown)}" alt="" ${shown ? '' : 'hidden'}>
+      <input type="file" accept="image/*" data-picfile="${f}">
+      ${optional ? `<button type="button" data-picclear="${f}">Remove picture</button>` : ''}
+    </div>
+    <p class="muted small">Any photo or drawing; it is made smaller (WebP, up to 1024 px) before uploading.
+      Draw Gopal as in the game: bald on top with black side hair, tilak, rudraksha mala, turquoise kurta.</p>
+  </div>`;
+}
+
+/** Makes a picked picture smaller and turns it into WebP (base64). */
+async function makeWebp(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  for (const q of [0.8, 0.65, 0.5]) {
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/webp', q));
+    if (!blob || blob.type !== 'image/webp') throw new Error('This browser cannot make WebP pictures. Use Chrome.');
+    if (blob.size < 850 * 1024 || q === 0.5) {
+      const b64 = await new Promise((ok) => {
+        const r = new FileReader();
+        r.onload = () => ok(String(r.result).split(',')[1]);
+        r.readAsDataURL(blob);
+      });
+      return { b64, url: URL.createObjectURL(blob) };
+    }
+  }
+  throw new Error('Picture too big.');
+}
+
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) || 'x';
+
+/** Wires the picture boxes of a form. [kind] names the files (pics/kind-….webp). */
+function wirePics(root, kind, onChange) {
+  for (const inp of root.querySelectorAll('[data-picfile]')) {
+    inp.onchange = async () => {
+      const file = inp.files[0];
+      if (!file) return;
+      const f = inp.dataset.picfile;
+      try {
+        toast('Preparing picture…', 20000);
+        const { b64, url } = await makeWebp(file);
+        const path = `pics/${slug(kind)}-${Date.now().toString(36)}-${slug(f)}.webp`;
+        pend[f] = { path, b64, url };
+        const img = root.querySelector(`[data-pic="${CSS.escape(f)}"] img`);
+        img.src = url;
+        img.hidden = false;
+        toast('Picture ready. It uploads when you publish.', 3000);
+        onChange();
+      } catch (e) {
+        toast(e.message || 'Could not read that picture.', 8000);
+      }
+    };
+  }
+  for (const b of root.querySelectorAll('[data-picclear]')) {
+    b.onclick = () => {
+      const f = b.dataset.picclear;
+      pend[f] = { path: '', b64: '', url: '' };
+      const img = root.querySelector(`[data-pic="${CSS.escape(f)}"] img`);
+      img.hidden = true;
+      img.removeAttribute('src');
+      onChange();
+    };
+  }
+}
+
+/** Reads every field of a form into [obj] (text, ticks and pictures). */
+function readForm(root, obj) {
+  for (const el of root.querySelectorAll('[data-f]')) setPath(obj, el.dataset.f, el.value.trim());
+  const radios = new Set([...root.querySelectorAll('[data-r]')].map((r) => r.dataset.r));
+  for (const r of radios) {
+    const on = root.querySelector(`[data-r="${CSS.escape(r)}"]:checked`);
+    setPath(obj, r, on ? Number(on.value) : 0);
+  }
+  for (const box of root.querySelectorAll('[data-pic]')) {
+    const f = box.dataset.pic;
+    setPath(obj, f, pend[f] ? pend[f].path : box.dataset.cur);
+  }
+  for (const el of root.querySelectorAll('[data-sel]')) setPath(obj, el.dataset.sel, el.value);
+  return obj;
+}
+
+/** New pictures to upload with a publish ({ path: base64 }). */
+const newImages = () => Object.fromEntries(Object.values(pend).filter((p) => p.b64).map((p) => [p.path, p.b64]));
+
+/** Problems with one Bengali/English text. */
+function checkText(out, where, t) {
+  t = t || {};
+  if (!t.bn) out.push(`${where}: the Bengali text is empty.`);
+  else if (!BENGALI.test(t.bn)) out.push(`${where}: the Bengali text has no Bengali letters.`);
+  if (!t.en) out.push(`${where}: the English text is empty.`);
+  else if (BENGALI.test(t.en)) out.push(`${where}: the English text has Bengali letters.`);
+}
+
+function checkChoices(out, where, list) {
+  for (const lang of ['bn', 'en']) {
+    const texts = list.map((c) => (c?.[lang] || '').toLowerCase()).filter(Boolean);
+    if (new Set(texts).size !== texts.length) out.push(`${where}: two ${lang === 'bn' ? 'Bengali' : 'English'} answers are the same.`);
+  }
+}
+
+function showErrors(errors) {
+  $('#errors').innerHTML = errors.length
+    ? `<div class="errors"><b>Please fix:</b><ul>${errors.slice(0, 40).map((x) => `<li>${h(x)}</li>`).join('')}</ul></div>` : '';
+  if (errors.length) $('#errors').scrollIntoView({ behavior: 'smooth' });
+  return errors.length === 0;
+}
+
+/**
+ * Opens a form: [render](data) gives its HTML, [save](data) publishes it.
+ * Drafts are kept in this browser until published (pictures are not kept).
+ */
+function openForm({ key, title, data, render, save, remove, kind, intro = '' }) {
+  pend = {};
+  let fromDraft = false;
+  try {
+    const d = localStorage.getItem(`draft_${key}`);
+    if (d) { data = JSON.parse(d); fromDraft = true; }
+  } catch { /* ignore */ }
+  dirty = false;
+  const draw = () => {
+    app.innerHTML = `
+      <button class="back" id="back">‹ Back to the list</button>
+      <h1>${h(title)}</h1>
+      ${fromDraft ? '<div class="hint">Your unsaved draft was restored (pictures must be picked again). <button type="button" id="dropdraft">Discard draft</button></div>' : ''}
+      ${intro ? `<div class="hint">${intro}</div>` : ''}
+      <form id="cform">${render(data)}
+        <div id="errors"></div>
+        <div class="actions">
+          <button class="primary" type="submit">Publish</button>
+          ${remove ? `<button type="button" class="danger" id="remove">${h(remove.label)}</button>` : ''}
+        </div>
+      </form>`;
+    const form = $('#cform');
+    const saveDraft = () => {
+      dirty = true;
+      data = readForm(form, structuredClone(data));
+      try { localStorage.setItem(`draft_${key}`, JSON.stringify(data)); } catch { /* ignore */ }
+    };
+    form.addEventListener('input', saveDraft);
+    form.addEventListener('change', (e) => { if (!e.target.matches('[data-picfile]')) saveDraft(); });
+    wirePics(form, kind, saveDraft);
+    for (const b of form.querySelectorAll('[data-act]')) {
+      b.onclick = () => {
+        saveDraft();
+        openForm.actions[b.dataset.act]?.(data);
+        try { localStorage.setItem(`draft_${key}`, JSON.stringify(data)); } catch { /* ignore */ }
+        draw();
+      };
+    }
+    $('#back').onclick = () => {
+      if (dirty && !confirm('Go back? Your draft stays saved in this browser.')) return;
+      dirty = false;
+      show();
+    };
+    const drop = $('#dropdraft');
+    if (drop) drop.onclick = () => { localStorage.removeItem(`draft_${key}`); dirty = false; show(); };
+    const rm = $('#remove');
+    if (rm) rm.onclick = async () => {
+      if (!confirm(remove.ask)) return;
+      if (await remove.run()) localStorage.removeItem(`draft_${key}`);
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      data = readForm(form, structuredClone(data));
+      if (await save(data)) {
+        localStorage.removeItem(`draft_${key}`);
+        pend = {};
+      }
+    });
+  };
+  draw();
+}
+openForm.actions = {};
+
+const today = () => new Date().toLocaleDateString('en-CA'); // 2026-12-07
+const addDays = (day, n) => {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return d.toLocaleDateString('en-CA');
+};
+const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+// ---------------------------------------------------------------- main-game riddle (daily + map)
+
+function blankMain() {
+  const t = () => ({ bn: '', en: '' });
+  return { title: t(), scene: t(), question: t(), choices: [t(), t(), t(), t()], answer: 0, hint: t(), reply: t(), pic: '', difficulty: 'medium' };
+}
+
+function mainRiddleHtml(p, r, heading) {
+  return `<div class="card riddle">
+    ${heading ? `<h2>${h(heading)}</h2>` : ''}
+    ${pair('Title', `${p}.title`, r.title, { help: 'Short name, like “The Golden Mango”.' })}
+    ${pair('Story', `${p}.scene`, r.scene, { area: true, rows: 3, help: 'What happens: the Raja\'s problem or the trick, told in 2–4 lines.' })}
+    ${pair('Question', `${p}.question`, r.question, { area: true })}
+    ${answers(p, r.choices, r.answer)}
+    ${pair('Hint', `${p}.hint`, r.hint, { help: 'A small clue that does not give the answer away.' })}
+    ${pair('Gopal\'s answer', `${p}.reply`, r.reply, { area: true, help: 'Shown after solving: how Gopal explains it.' })}
+    <div class="field"><label>How hard</label>
+      <select data-sel="${p}.difficulty">${['easy', 'medium', 'hard'].map((d) => `<option ${r.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
+      <span class="muted small">Easy 5 · medium 7 · hard 10 coins per star.</span></div>
+    ${picBox(`${p}.pic`, r.pic, { label: 'Picture (must not show the answer)' })}
+  </div>`;
+}
+
+function checkMain(out, where, r) {
+  checkText(out, `${where} title`, r.title);
+  checkText(out, `${where} story`, r.scene);
+  checkText(out, `${where} question`, r.question);
+  r.choices.forEach((c, j) => checkText(out, `${where} answer ${j + 1}`, c));
+  checkChoices(out, where, r.choices);
+  checkText(out, `${where} hint`, r.hint);
+  checkText(out, `${where} Gopal's answer`, r.reply);
+}
+
+// ---------------------------------------------------------------- daily riddles
+
+function showDaily() {
+  const days = S.data.daily.days;
+  const t = today();
+  const list = Object.keys(days).sort();
+  const coming = list.filter((d) => d >= t);
+  const past = list.filter((d) => d < t).reverse();
+  const row = (d) => `<li data-day="${d}"><div class="names">
+      <div class="or">${h(niceDate(d))}${d === t ? ' · <b>today</b>' : ''}</div>
+      <div class="date">${h(days[d].title?.en || '')} — ${h(days[d].question?.en || '')}</div></div>
+      <span class="muted">›</span></li>`;
+  let next = t;
+  while (days[next]) next = addDays(next, 1);
+  app.innerHTML = `
+    <div class="hint">On a day you fill here, every player's <b>Daily Challenge</b> is your riddle instead of the
+      built-in one. Days you leave empty keep the built-in riddles, so you can fill as many or as few as you like
+      (festival days, for example). Days older than 60 days are cleared automatically.</div>
+    <div class="card row">
+      <div class="field"><label for="newday">Day</label><input type="date" id="newday" value="${next}" min="${t}"></div>
+      <button class="primary" id="add">➕ Add riddle for this day</button>
+    </div>
+    <div class="card"><h2>Coming days <span class="badge">${coming.length}</span></h2>
+      ${coming.length ? `<ul class="list">${coming.map(row).join('')}</ul>` : '<p class="muted">Nothing planned. Players get the built-in daily riddles.</p>'}</div>
+    ${past.length ? `<div class="card"><h2>Past days</h2><ul class="list">${past.slice(0, 15).map(row).join('')}</ul></div>` : ''}`;
+  $('#add').onclick = () => {
+    const d = $('#newday').value;
+    if (!d) return toast('Pick a day.');
+    if (days[d]) return toast('That day already has a riddle — open it from the list to edit.');
+    dailyForm(d);
+  };
+  for (const li of app.querySelectorAll('[data-day]')) li.onclick = () => dailyForm(li.dataset.day);
+}
+
+function dailyForm(day) {
+  const file = S.data.daily;
+  const exists = Boolean(file.days[day]);
+  openForm({
+    key: `daily_${day}`,
+    kind: `daily-${day}`,
+    title: `Daily riddle — ${niceDate(day)}`,
+    intro: 'Players see this riddle as the Daily Challenge on this day only (their phone\'s date). The answers are shuffled by the game.',
+    data: { r: exists ? structuredClone(file.days[day]) : blankMain() },
+    render: (d) => mainRiddleHtml('r', d.r),
+    save: async (d) => {
+      const errors = [];
+      checkMain(errors, 'Riddle', d.r);
+      if (!showErrors(errors)) return false;
+      const next = structuredClone(file);
+      next.days[day] = d.r;
+      const cut = addDays(today(), -60);
+      for (const k of Object.keys(next.days)) if (k < cut) delete next.days[k];
+      return publish('daily', next, `Daily riddle for ${day}`, newImages());
+    },
+    remove: exists && {
+      label: 'Remove this day',
+      ask: `Remove the riddle for ${day}? Players get the built-in riddle that day.`,
+      run: () => {
+        const next = structuredClone(file);
+        delete next.days[day];
+        return publish('daily', next, `Remove daily riddle for ${day}`);
+      },
+    },
+  });
+}
+
+// ---------------------------------------------------------------- map riddles
+
+const WORLD_ART = { world_village: 'Village', world_court: 'Royal court', world_wisdom: 'Wisdom', world_mystery: 'Mystery', world_victory: 'Victory' };
+const MAP_WORLDS = 5; // worlds built into the game
+
+function showMapRiddles() {
+  const file = S.data.riddles;
+  const n = file.levels.length;
+  app.innerHTML = `
+    <div class="hint">New levels for the main <b>Gopal Bhar Riddles</b> map. They appear as World ${MAP_WORLDS + 1}
+      after the built-in worlds. Each level has ${PER_LEVEL} full riddles (story, question, 4 answers, hint and
+      Gopal's answer), each with an optional picture. Stars are saved per riddle, so only the <b>last</b> level can be removed.</div>
+    <button class="primary newbtn" id="add">➕ Add a new level (World ${MAP_WORLDS + 1} · Level ${n + 1})</button>
+    <div class="card">
+      <h2>World name and picture</h2>
+      ${pair('World name', 'world', file.world)}
+      <div class="field"><label>Map picture</label>
+        <select id="art">${Object.entries(WORLD_ART).map(([k, v]) => `<option value="${k}" ${file.art === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <button id="saveworld">Save world name</button>
+    </div>
+    <div class="card"><h2>Online levels <span class="badge">${n}</span></h2>
+      ${n ? `<ul class="list">${file.levels.map((lv, i) => `<li data-i="${i}"><div class="names">
+        <div class="or">Level ${i + 1}${lv.title?.en ? ` — ${h(lv.title.en)}` : ''}</div>
+        <div class="date">${h(lv.riddles[0]?.question?.en || '')}${lv.added ? ` · added ${h(lv.added)}` : ''}</div></div>
+        <span class="muted">›</span></li>`).join('')}</ul>` : '<p class="muted">No online levels yet.</p>'}
+    </div>`;
+  $('#add').onclick = () => mapForm(null);
+  $('#saveworld').onclick = async () => {
+    const next = structuredClone(file);
+    readForm(app, next);
+    next.art = $('#art').value;
+    const errors = [];
+    checkText(errors, 'World name', next.world);
+    if (errors.length) return toast(errors[0]);
+    await publish('riddles', next, 'Rename online riddle world');
+  };
+  for (const li of app.querySelectorAll('li[data-i]')) li.onclick = () => mapForm(Number(li.dataset.i));
+}
+
+function mapForm(index) {
+  const file = S.data.riddles;
+  const num = (index ?? file.levels.length) + 1;
+  const isLast = index != null && index === file.levels.length - 1;
+  openForm({
+    key: `riddles_${index ?? 'new'}`,
+    kind: `map-${num}`,
+    title: `World ${MAP_WORLDS + 1} · Level ${num}`,
+    intro: 'Pictures are optional — riddles without one show the palace picture. A picture must never show the answer.',
+    data: index == null
+      ? { title: { bn: '', en: '' }, riddles: Array.from({ length: PER_LEVEL }, blankMain) }
+      : structuredClone(file.levels[index]),
+    render: (d) => `<div class="card">${pair('Level name', 'title', d.title || {}, { help: 'Shown as the chapter name, like “At the Fair”.' })}</div>
+      ${d.riddles.map((r, k) => mainRiddleHtml(`riddles.${k}`, r, `Riddle ${k + 1}`)).join('')}`,
+    save: async (d) => {
+      const errors = [];
+      checkText(errors, 'Level name', d.title);
+      d.riddles.forEach((r, k) => checkMain(errors, `Riddle ${k + 1}`, r));
+      const qs = d.riddles.map((r) => r.question.en.toLowerCase());
+      if (new Set(qs).size !== qs.length) errors.push('Two riddles in this level have the same question.');
+      if (!showErrors(errors)) return false;
+      const next = structuredClone(file);
+      if (index == null) {
+        d.added = today();
+        next.levels.push(d);
+      } else {
+        next.levels[index] = d;
+      }
+      return publish('riddles', next, `${index == null ? 'Add' : 'Edit'} riddle map level ${num}`, newImages());
+    },
+    remove: isLast && {
+      label: 'Remove this level',
+      ask: `Remove level ${num}? Players lose its stars.`,
+      run: () => {
+        const next = structuredClone(file);
+        next.levels.pop();
+        return publish('riddles', next, `Remove riddle map level ${num}`);
+      },
+    },
+  });
+}
+
+// ---------------------------------------------------------------- stories
+
+const BUILT_IN_STORIES = 60;
+
+function blankStory() {
+  const t = () => ({ bn: '', en: '' });
+  const step = () => ({ text: t(), question: t(), right: 0, choices: [0, 1, 2].map(() => ({ text: t(), fail: t() })) });
+  return { title: t(), a: step(), b: step(), good: { text: t(), reply: t() }, pics: { a: '', b: '', good: '', bad: '' } };
+}
+
+function stepHtml(key, s, n, pic) {
+  return `<div class="card riddle"><h2>Step ${n}</h2>
+    ${pair('What happens', `${key}.text`, s.text, { area: true, rows: 3 })}
+    ${pair('Question', `${key}.question`, s.question, { help: 'Like “What should Gopal do?”' })}
+    ${s.choices.map((c, j) => `<div class="item">
+      <label class="pick"><input type="radio" name="r_${key}" data-r="${key}.right" value="${j}" ${s.right === j ? 'checked' : ''}> clever choice</label>
+      ${pair(`Choice ${j + 1}`, `${key}.choices.${j}.text`, c.text)}
+      ${pair('If picked and it is wrong: what happens', `${key}.choices.${j}.fail`, c.fail, { area: true, help: 'Not needed for the clever choice.' })}
+    </div>`).join('')}
+    ${picBox(`pics.${key}`, pic, { optional: false, label: `Step ${n} picture` })}
+  </div>`;
+}
+
+function showStories() {
+  const list = S.data.stories.stories;
+  app.innerHTML = `
+    <div class="hint">New stories for <b>Story Mode</b>, after the ${BUILT_IN_STORIES} built-in ones. Each story has two
+      steps with three choices (one clever), a happy ending, and 4 pictures: step 1, step 2, the happy ending and
+      the bad ending. Progress is saved per story, so only the <b>last</b> story can be removed.</div>
+    <button class="primary newbtn" id="add">➕ Add a new story (Story ${BUILT_IN_STORIES + list.length + 1})</button>
+    <div class="card"><h2>Online stories <span class="badge">${list.length}</span></h2>
+      ${list.length ? `<ul class="list">${list.map((st, i) => `<li data-i="${i}">
+        <img class="thumb" src="${h(raw(st.pics.a))}" alt="">
+        <div class="names"><div class="or">Story ${BUILT_IN_STORIES + i + 1} — ${h(st.title.en)}</div>
+        <div class="en">${h(st.title.bn)}</div></div><span class="muted">›</span></li>`).join('')}</ul>`
+        : '<p class="muted">No online stories yet.</p>'}
+    </div>`;
+  $('#add').onclick = () => storyForm(null);
+  for (const li of app.querySelectorAll('li[data-i]')) li.onclick = () => storyForm(Number(li.dataset.i));
+}
+
+function storyForm(index) {
+  const file = S.data.stories;
+  const num = BUILT_IN_STORIES + (index ?? file.stories.length) + 1;
+  const isLast = index != null && index === file.stories.length - 1;
+  openForm({
+    key: `stories_${index ?? 'new'}`,
+    kind: `story-${num}`,
+    title: `Story ${num}`,
+    intro: 'Players choose for Gopal at each step. The clever choice leads on; a wrong one shows its “what happens” text with the bad-ending picture.',
+    data: index == null ? blankStory() : structuredClone(file.stories[index]),
+    render: (d) => `<div class="card">${pair('Story title', 'title', d.title)}</div>
+      ${stepHtml('a', d.a, 1, d.pics.a)}
+      ${stepHtml('b', d.b, 2, d.pics.b)}
+      <div class="card riddle"><h2>Happy ending</h2>
+        ${pair('What happens', 'good.text', d.good.text, { area: true, rows: 3 })}
+        ${pair('Gopal\'s last line', 'good.reply', d.good.reply, { area: true })}
+        ${picBox('pics.good', d.pics.good, { optional: false, label: 'Happy ending picture' })}
+      </div>
+      <div class="card riddle"><h2>Bad ending picture</h2>
+        <p class="muted small">Shown with every wrong choice (Gopal in trouble, the Raja angry…).</p>
+        ${picBox('pics.bad', d.pics.bad, { optional: false, label: 'Bad ending picture' })}
+      </div>`,
+    save: async (d) => {
+      const errors = [];
+      checkText(errors, 'Title', d.title);
+      for (const [key, n] of [['a', 1], ['b', 2]]) {
+        const s = d[key];
+        checkText(errors, `Step ${n} text`, s.text);
+        checkText(errors, `Step ${n} question`, s.question);
+        s.choices.forEach((c, j) => {
+          checkText(errors, `Step ${n} choice ${j + 1}`, c.text);
+          if (j !== s.right) checkText(errors, `Step ${n} choice ${j + 1} “what happens”`, c.fail);
+        });
+        checkChoices(errors, `Step ${n}`, s.choices.map((c) => c.text));
+      }
+      checkText(errors, 'Happy ending', d.good.text);
+      checkText(errors, 'Gopal\'s last line', d.good.reply);
+      for (const [k, name] of [['a', 'step 1'], ['b', 'step 2'], ['good', 'happy ending'], ['bad', 'bad ending']]) {
+        if (!d.pics[k]) errors.push(`Add the ${name} picture.`);
+      }
+      if (!showErrors(errors)) return false;
+      const next = structuredClone(file);
+      if (index == null) next.stories.push(d);
+      else next.stories[index] = d;
+      return publish('stories', next, `${index == null ? 'Add' : 'Edit'} story ${num}`, newImages());
+    },
+    remove: isLast && {
+      label: 'Remove this story',
+      ask: `Remove story ${num}?`,
+      run: () => {
+        const next = structuredClone(file);
+        next.stories.pop();
+        return publish('stories', next, `Remove story ${num}`);
+      },
+    },
+  });
+}
+
+// ---------------------------------------------------------------- festival events
+
+function quizRiddleHtml(p, r, heading) {
+  return `<div class="card riddle"><h2>${h(heading)}</h2>
+    ${pair('Question', `${p}.q`, r.q, { area: true })}
+    ${answers(p, r.choices, r.answer)}
+    ${pair('Why', `${p}.why`, r.why)}
+  </div>`;
+}
+
+function showEvents() {
+  const list = S.data.events.events;
+  const t = today();
+  const state = (e) => (t < e.from ? 'coming' : t > e.to ? 'finished' : '<b>on now</b>');
+  app.innerHTML = `
+    <div class="hint">A festival event is a few quick levels (like Outsmart the King) shown on the home screen only
+      between its two dates — for Durga Puja, Poila Baishakh, Diwali… Players' phones use their own date.</div>
+    <button class="primary newbtn" id="add">➕ Add a festival event</button>
+    <div class="card"><h2>Events <span class="badge">${list.length}</span></h2>
+      ${list.length ? `<ul class="list">${list.map((e, i) => `<li data-i="${i}"><div class="names">
+        <div class="or">${h(e.title.en)} · ${h(e.title.bn)}</div>
+        <div class="date">${h(niceDate(e.from))} → ${h(niceDate(e.to))} · ${e.levels.length} levels · ${state(e)}</div></div>
+        <span class="muted">›</span></li>`).join('')}</ul>` : '<p class="muted">No events yet.</p>'}
+    </div>`;
+  $('#add').onclick = () => eventForm(null);
+  for (const li of app.querySelectorAll('li[data-i]')) li.onclick = () => eventForm(Number(li.dataset.i));
+}
+
+function eventForm(index) {
+  const file = S.data.events;
+  const blankLevel = () => ({ riddles: Array.from({ length: PER_LEVEL }, blankRiddle) });
+  const data = index == null
+    ? { id: `e${Date.now().toString(36)}`, title: { bn: '', en: '' }, from: today(), to: addDays(today(), 10), levels: [blankLevel()] }
+    : structuredClone(file.events[index]);
+  openForm.actions.addLevel = (d) => { if (d.levels.length < 5) d.levels.push(blankLevel()); };
+  openForm.actions.dropLevel = (d) => { if (d.levels.length > 1) d.levels.pop(); };
+  openForm({
+    key: `events_${data.id}`,
+    kind: `event-${data.id}`,
+    title: index == null ? 'New festival event' : `Event — ${data.title.en}`,
+    intro: 'Each level has 10 quick riddles with a sand-timer; 7 right opens the next level. Up to 5 levels.',
+    data,
+    render: (d) => `<div class="card">
+        ${pair('Event name', 'title', d.title, { help: 'Like “Durga Puja Special”.' })}
+        <div class="row">
+          <div class="field"><label>First day</label><input type="date" data-f="from" value="${h(d.from)}"></div>
+          <div class="field"><label>Last day</label><input type="date" data-f="to" value="${h(d.to)}"></div>
+        </div></div>
+      ${d.levels.map((lv, l) => `<h2>Level ${l + 1}</h2>${lv.riddles.map((r, k) => quizRiddleHtml(`levels.${l}.riddles.${k}`, r, `Level ${l + 1} · Riddle ${k + 1}`)).join('')}`).join('')}
+      <div class="card row">
+        ${d.levels.length < 5 ? '<button type="button" data-act="addLevel">➕ Add a level</button>' : ''}
+        ${d.levels.length > 1 ? '<button type="button" class="danger" data-act="dropLevel">Remove the last level</button>' : ''}
+      </div>`,
+    save: async (d) => {
+      const errors = [];
+      checkText(errors, 'Event name', d.title);
+      if (!d.from || !d.to) errors.push('Pick the first and last day.');
+      else if (d.to < d.from) errors.push('The last day is before the first day.');
+      d.levels.forEach((lv, l) => {
+        for (const e of check(lv)) errors.push(`Level ${l + 1} · ${e}`);
+      });
+      if (!showErrors(errors)) return false;
+      const next = structuredClone(file);
+      if (index == null) next.events.push(d);
+      else next.events[index] = d;
+      return publish('events', next, `${index == null ? 'Add' : 'Edit'} event ${d.title.en}`);
+    },
+    remove: index != null && {
+      label: 'Delete this event',
+      ask: 'Delete this event? It disappears from players\' games.',
+      run: () => {
+        const next = structuredClone(file);
+        next.events.splice(index, 1);
+        return publish('events', next, `Delete event ${data.title.en}`);
+      },
+    },
+  });
+}
+
+// ---------------------------------------------------------------- home message
+
+function showNews() {
+  const n = S.data.news;
+  app.innerHTML = `
+    <div class="hint">A short message players see <b>once</b> in a pop-up on the home screen, like
+      “Happy Durga Puja! New levels added.” Changing the text shows it again to everyone.</div>
+    <form class="card" id="newsform">
+      <label class="check"><input type="checkbox" id="on" ${n.on ? 'checked' : ''}> Show this message</label>
+      ${pair('Message', 'message', n.message, { area: true, rows: 3 })}
+      <div class="field"><label>Last day to show (optional)</label><input type="date" id="until" value="${h(n.until || '')}"></div>
+      <div id="errors"></div>
+      <div class="actions"><button class="primary" type="submit">Publish</button></div>
+    </form>`;
+  $('#newsform').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const next = readForm($('#newsform'), { message: { bn: '', en: '' } });
+    next.on = $('#on').checked;
+    next.until = $('#until').value;
+    const errors = [];
+    if (next.on) checkText(errors, 'Message', next.message);
+    if (!showErrors(errors)) return;
+    const changed = next.message.bn !== n.message.bn || next.message.en !== n.message.en;
+    next.id = changed || !n.id ? `n${Date.now().toString(36)}` : n.id;
+    await publish('news', next, next.on ? 'Update home message' : 'Hide home message');
+  });
 }
 
 // ---------------------------------------------------------------- feedback
