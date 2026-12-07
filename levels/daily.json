@@ -1,3 +1,47 @@
 {
- "days": {}
+ "days": {
+  "2026-12-07": {
+   "title": {
+    "bn": "পরীক্ষা  title",
+    "en": "Test r.title"
+   },
+   "scene": {
+    "bn": "পরীক্ষা  scene",
+    "en": "Test r.scene"
+   },
+   "question": {
+    "bn": "পরীক্ষা  question",
+    "en": "Test r.question"
+   },
+   "choices": [
+    {
+     "bn": "পরীক্ষা 0 0",
+     "en": "Test r.choices.0"
+    },
+    {
+     "bn": "পরীক্ষা 1 1",
+     "en": "Test r.choices.1"
+    },
+    {
+     "bn": "পরীক্ষা 2 2",
+     "en": "Test r.choices.2"
+    },
+    {
+     "bn": "পরীক্ষা 3 3",
+     "en": "Test r.choices.3"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "bn": "পরীক্ষা  hint",
+    "en": "Test r.hint"
+   },
+   "reply": {
+    "bn": "পরীক্ষা  reply",
+    "en": "Test r.reply"
+   },
+   "pic": "pics/daily-2026-12-07-mxd31zv6-r-pic.webp",
+   "difficulty": "medium"
+  }
+ }
 }
