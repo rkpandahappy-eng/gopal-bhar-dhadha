@@ -1,8 +1,44 @@
 {
- "world": {
-  "bn": "নতুন ধাঁধা",
-  "en": "New Riddles"
- },
- "art": "world_village",
- "levels": []
+ "worlds": [
+  {
+   "title": {
+    "bn": "মেলার মাঠ",
+    "en": "The Village Fair"
+   },
+   "art": "world_fair",
+   "levels": []
+  },
+  {
+   "title": {
+    "bn": "নদীর ঘাট",
+    "en": "The River Ghat"
+   },
+   "art": "world_river",
+   "levels": []
+  },
+  {
+   "title": {
+    "bn": "রাজার হেঁশেল",
+    "en": "The Royal Kitchen"
+   },
+   "art": "world_kitchen",
+   "levels": []
+  },
+  {
+   "title": {
+    "bn": "বনের পথ",
+    "en": "The Forest Path"
+   },
+   "art": "world_forest",
+   "levels": []
+  },
+  {
+   "title": {
+    "bn": "আলোর উৎসব",
+    "en": "Festival of Lights"
+   },
+   "art": "world_lights",
+   "levels": []
+  }
+ ]
 }

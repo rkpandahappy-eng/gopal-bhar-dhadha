@@ -38,7 +38,7 @@ const EMPTY = {
   king: () => ({ court: { ...MODES.king.court }, levels: [] }),
   brain: () => ({ court: { ...MODES.brain.court }, levels: [] }),
   daily: () => ({ days: {} }),
-  riddles: () => ({ world: { bn: 'নতুন ধাঁধা', en: 'New Riddles' }, art: 'world_village', levels: [] }),
+  riddles: () => ({}),
   stories: () => ({ stories: [] }),
   events: () => ({ events: [] }),
   news: () => ({ id: '', on: false, message: { bn: '', en: '' }, until: '' }),
@@ -705,55 +705,97 @@ function dailyForm(day) {
 
 // ---------------------------------------------------------------- map riddles
 
-const WORLD_ART = { world_village: 'Village', world_court: 'Royal court', world_wisdom: 'Wisdom', world_mystery: 'Mystery', world_victory: 'Victory' };
-const MAP_WORLDS = 5; // worlds built into the game
+const WORLD_ART = {
+  world_fair: 'Village fair', world_river: 'River ghat', world_kitchen: 'Royal kitchen',
+  world_forest: 'Forest path', world_lights: 'Festival of lights', world_village: 'Village',
+  world_court: 'Royal court', world_wisdom: 'Wisdom', world_mystery: 'Mystery', world_victory: 'Victory',
+};
+const MAP_WORLDS = 5; // worlds with built-in riddles; worlds 6-10 are filled here
+// Names and pictures the game already shows for worlds 6-10 ("Coming soon").
+const ONLINE_WORLDS = [
+  { title: { bn: 'মেলার মাঠ', en: 'The Village Fair' }, art: 'world_fair' },
+  { title: { bn: 'নদীর ঘাট', en: 'The River Ghat' }, art: 'world_river' },
+  { title: { bn: 'রাজার হেঁশেল', en: 'The Royal Kitchen' }, art: 'world_kitchen' },
+  { title: { bn: 'বনের পথ', en: 'The Forest Path' }, art: 'world_forest' },
+  { title: { bn: 'আলোর উৎসব', en: 'Festival of Lights' }, art: 'world_lights' },
+];
+let mapWorld = 0; // which of worlds 6-10 is open in the tab (0-4)
+
+/** The riddles file in its current shape: five worlds, each with levels. */
+function mapFile() {
+  const f = structuredClone(S.data.riddles);
+  if (!Array.isArray(f.worlds)) {
+    // First version: one world {world, art, levels}.
+    f.worlds = [{ title: f.world, art: f.art, levels: f.levels || [] }];
+  }
+  delete f.world; delete f.art; delete f.levels;
+  for (let w = 0; w < ONLINE_WORLDS.length; w++) {
+    f.worlds[w] = { ...structuredClone(ONLINE_WORLDS[w]), levels: [], ...(f.worlds[w] || {}) };
+    if (!f.worlds[w].title?.bn) f.worlds[w].title = structuredClone(ONLINE_WORLDS[w].title);
+    if (!f.worlds[w].art) f.worlds[w].art = ONLINE_WORLDS[w].art;
+  }
+  return f;
+}
 
 function showMapRiddles() {
-  const file = S.data.riddles;
-  const n = file.levels.length;
+  const file = mapFile();
+  const W = file.worlds[mapWorld];
+  const id = MAP_WORLDS + 1 + mapWorld;
+  const n = W.levels.length;
   app.innerHTML = `
-    <div class="hint">New levels for the main <b>Gopal Bhar Riddles</b> map. They appear as World ${MAP_WORLDS + 1}
-      after the built-in worlds. Each level has ${PER_LEVEL} full riddles (story, question, 4 answers, hint and
-      Gopal's answer), each with an optional picture. Stars are saved per riddle, so only the <b>last</b> level can be removed.</div>
-    <button class="primary newbtn" id="add">➕ Add a new level (World ${MAP_WORLDS + 1} · Level ${n + 1})</button>
+    <div class="hint">Worlds 6–10 of the main <b>Gopal Bhar Riddles</b> map are filled from here. A world without
+      levels shows “Coming soon” in the game; as soon as you publish its first level it opens (after the player
+      finishes the world before it). Each level has ${PER_LEVEL} full riddles, pictures optional. Stars are saved
+      per riddle, so only the <b>last</b> level of a world can be removed.</div>
+    <div class="card"><h2>Choose a world</h2>
+      <div class="groups">${file.worlds.map((w, k) => `<label class="check"><input type="radio" name="mapw" value="${k}" ${k === mapWorld ? 'checked' : ''}>
+        World ${MAP_WORLDS + 1 + k} — ${h(w.title.en)} <span class="badge">${w.levels.length}</span></label>`).join('')}</div>
+    </div>
+    <button class="primary newbtn" id="add">➕ Add a new level (World ${id} · Level ${n + 1})</button>
     <div class="card">
-      <h2>World name and picture</h2>
-      ${pair('World name', 'world', file.world)}
+      <h2>World ${id} name and picture</h2>
+      ${pair('World name', 'title', W.title)}
       <div class="field"><label>Map picture</label>
-        <select id="art">${Object.entries(WORLD_ART).map(([k, v]) => `<option value="${k}" ${file.art === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+        <select id="art">${Object.entries(WORLD_ART).map(([k, v]) => `<option value="${k}" ${W.art === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <button id="saveworld">Save world name</button>
     </div>
-    <div class="card"><h2>Online levels <span class="badge">${n}</span></h2>
-      ${n ? `<ul class="list">${file.levels.map((lv, i) => `<li data-i="${i}"><div class="names">
+    <div class="card"><h2>World ${id} levels <span class="badge">${n}</span></h2>
+      ${n ? `<ul class="list">${W.levels.map((lv, i) => `<li data-i="${i}"><div class="names">
         <div class="or">Level ${i + 1}${lv.title?.en ? ` — ${h(lv.title.en)}` : ''}</div>
         <div class="date">${h(lv.riddles[0]?.question?.en || '')}${lv.added ? ` · added ${h(lv.added)}` : ''}</div></div>
-        <span class="muted">›</span></li>`).join('')}</ul>` : '<p class="muted">No online levels yet.</p>'}
+        <span class="muted">›</span></li>`).join('')}</ul>` : '<p class="muted">No levels yet — players see “Coming soon”.</p>'}
     </div>`;
+  for (const r of app.querySelectorAll('input[name="mapw"]')) {
+    r.onchange = () => { mapWorld = Number(r.value); showMapRiddles(); };
+  }
   $('#add').onclick = () => mapForm(null);
   $('#saveworld').onclick = async () => {
-    const next = structuredClone(file);
-    readForm(app, next);
-    next.art = $('#art').value;
+    const next = mapFile();
+    const w = next.worlds[mapWorld];
+    w.title = { bn: app.querySelector('[data-f="title.bn"]').value.trim(), en: app.querySelector('[data-f="title.en"]').value.trim() };
+    w.art = $('#art').value;
     const errors = [];
-    checkText(errors, 'World name', next.world);
+    checkText(errors, 'World name', w.title);
     if (errors.length) return toast(errors[0]);
-    await publish('riddles', next, 'Rename online riddle world');
+    await publish('riddles', next, `Rename world ${id}`);
   };
   for (const li of app.querySelectorAll('li[data-i]')) li.onclick = () => mapForm(Number(li.dataset.i));
 }
 
 function mapForm(index) {
-  const file = S.data.riddles;
-  const num = (index ?? file.levels.length) + 1;
-  const isLast = index != null && index === file.levels.length - 1;
+  const w = mapWorld;
+  const id = MAP_WORLDS + 1 + w;
+  const levels = mapFile().worlds[w].levels;
+  const num = (index ?? levels.length) + 1;
+  const isLast = index != null && index === levels.length - 1;
   openForm({
-    key: `riddles_${index ?? 'new'}`,
-    kind: `map-${num}`,
-    title: `World ${MAP_WORLDS + 1} · Level ${num}`,
+    key: `riddles_${w}_${index ?? 'new'}`,
+    kind: `map-${id}-${num}`,
+    title: `World ${id} · Level ${num}`,
     intro: 'Pictures are optional — riddles without one show the palace picture. A picture must never show the answer.',
     data: index == null
       ? { title: { bn: '', en: '' }, riddles: Array.from({ length: PER_LEVEL }, blankMain) }
-      : structuredClone(file.levels[index]),
+      : structuredClone(levels[index]),
     render: (d) => `<div class="card">${pair('Level name', 'title', d.title || {}, { help: 'Shown as the chapter name, like “At the Fair”.' })}</div>
       ${d.riddles.map((r, k) => mainRiddleHtml(`riddles.${k}`, r, `Riddle ${k + 1}`)).join('')}`,
     save: async (d) => {
@@ -763,22 +805,23 @@ function mapForm(index) {
       const qs = d.riddles.map((r) => r.question.en.toLowerCase());
       if (new Set(qs).size !== qs.length) errors.push('Two riddles in this level have the same question.');
       if (!showErrors(errors)) return false;
-      const next = structuredClone(file);
+      const next = mapFile();
+      const list = next.worlds[w].levels;
       if (index == null) {
         d.added = today();
-        next.levels.push(d);
+        list.push(d);
       } else {
-        next.levels[index] = d;
+        list[index] = d;
       }
-      return publish('riddles', next, `${index == null ? 'Add' : 'Edit'} riddle map level ${num}`, newImages());
+      return publish('riddles', next, `${index == null ? 'Add' : 'Edit'} world ${id} level ${num}`, newImages());
     },
     remove: isLast && {
       label: 'Remove this level',
-      ask: `Remove level ${num}? Players lose its stars.`,
+      ask: `Remove World ${id} level ${num}? Players lose its stars.`,
       run: () => {
-        const next = structuredClone(file);
-        next.levels.pop();
-        return publish('riddles', next, `Remove riddle map level ${num}`);
+        const next = mapFile();
+        next.worlds[w].levels.pop();
+        return publish('riddles', next, `Remove world ${id} level ${num}`);
       },
     },
   });

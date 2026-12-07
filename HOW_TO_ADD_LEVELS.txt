@@ -27,9 +27,11 @@ OTHER TABS (all appear in the game without a Play Store update)
   Daily riddles    Pick a day and write a full riddle. On that day every
                    player's Daily Challenge is your riddle. Empty days keep
                    the built-in riddles. Picture optional.
-  Map riddles      New levels for the main riddle map (World 6). 10 full
-                   riddles per level, pictures optional. Only the last level
-                   can be removed.
+  Map riddles      New levels for worlds 6-10 of the main riddle map (Village
+                   Fair, River Ghat, Royal Kitchen, Forest Path, Festival of
+                   Lights). Pick the world first. A world with no levels shows
+                   "Coming soon" in the game. 10 full riddles per level,
+                   pictures optional. Only a world's last level can be removed.
   Stories          New Story Mode stories: 2 steps x 3 choices (tick the
                    clever one), a happy ending, and 4 pictures (step 1,
                    step 2, happy ending, bad ending). Only the last story
