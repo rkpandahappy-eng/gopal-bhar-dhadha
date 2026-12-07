@@ -1,3 +1,112 @@
 {
- "stories": []
+ "stories": [
+  {
+   "title": {
+    "bn": "পরীক্ষা  title",
+    "en": "Test title"
+   },
+   "a": {
+    "text": {
+     "bn": "পরীক্ষা  text",
+     "en": "Test a.text"
+    },
+    "question": {
+     "bn": "পরীক্ষা  question",
+     "en": "Test a.question"
+    },
+    "right": 0,
+    "choices": [
+     {
+      "text": {
+       "bn": "পরীক্ষা 0 text",
+       "en": "Test a.choices.0.text"
+      },
+      "fail": {
+       "bn": "পরীক্ষা 0 fail",
+       "en": "Test a.choices.0.fail"
+      }
+     },
+     {
+      "text": {
+       "bn": "পরীক্ষা 1 text",
+       "en": "Test a.choices.1.text"
+      },
+      "fail": {
+       "bn": "পরীক্ষা 1 fail",
+       "en": "Test a.choices.1.fail"
+      }
+     },
+     {
+      "text": {
+       "bn": "পরীক্ষা 2 text",
+       "en": "Test a.choices.2.text"
+      },
+      "fail": {
+       "bn": "পরীক্ষা 2 fail",
+       "en": "Test a.choices.2.fail"
+      }
+     }
+    ]
+   },
+   "b": {
+    "text": {
+     "bn": "পরীক্ষা  text",
+     "en": "Test b.text"
+    },
+    "question": {
+     "bn": "পরীক্ষা  question",
+     "en": "Test b.question"
+    },
+    "right": 0,
+    "choices": [
+     {
+      "text": {
+       "bn": "পরীক্ষা 0 text",
+       "en": "Test b.choices.0.text"
+      },
+      "fail": {
+       "bn": "পরীক্ষা 0 fail",
+       "en": "Test b.choices.0.fail"
+      }
+     },
+     {
+      "text": {
+       "bn": "পরীক্ষা 1 text",
+       "en": "Test b.choices.1.text"
+      },
+      "fail": {
+       "bn": "পরীক্ষা 1 fail",
+       "en": "Test b.choices.1.fail"
+      }
+     },
+     {
+      "text": {
+       "bn": "পরীক্ষা 2 text",
+       "en": "Test b.choices.2.text"
+      },
+      "fail": {
+       "bn": "পরীক্ষা 2 fail",
+       "en": "Test b.choices.2.fail"
+      }
+     }
+    ]
+   },
+   "good": {
+    "text": {
+     "bn": "পরীক্ষা  text",
+     "en": "Test good.text"
+    },
+    "reply": {
+     "bn": "পরীক্ষা  reply",
+     "en": "Test good.reply"
+    }
+   },
+   "pics": {
+    "a": "pics/story-61-mxd33oj0-pics-a.webp",
+    "b": "pics/story-61-mxd33paz-pics-b.webp",
+    "good": "pics/story-61-mxd33q2i-pics-good.webp",
+    "bad": "pics/story-61-mxd33qub-pics-bad.webp"
+   }
+  }
+ ]
 }
