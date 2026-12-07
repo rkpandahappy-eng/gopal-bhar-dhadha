@@ -25,6 +25,7 @@
 // CPU limit.
 
 import { readerRoute, adminReaderRoute, ReaderError } from './readers.js';
+import { adminNotifyRoute } from './notify.js';
 
 const DEFAULT_REPO = 'rkpandahappy-eng/gopal-bhar-dhadha';
 const BRANCH = 'main';
@@ -59,6 +60,8 @@ export async function onRequest(context) {
       if (request.method !== 'GET') checkSameOrigin(request);
       const forAdmin = await adminReaderRoute(route, request, env);
       if (forAdmin) return forAdmin;
+      const forNotify = await adminNotifyRoute(route, request, env);
+      if (forNotify) return forNotify;
     }
     return json({ error: 'not_found' }, 404);
   } catch (e) {

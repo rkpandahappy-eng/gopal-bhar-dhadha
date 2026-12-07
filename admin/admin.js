@@ -43,7 +43,7 @@ const EMPTY = {
   events: () => ({ events: [] }),
   news: () => ({ id: '', on: false, message: { bn: '', en: '' }, until: '' }),
 };
-const TABS = [...Object.keys(FILES), 'feedback'];
+const TABS = [...Object.keys(FILES), 'notify', 'feedback'];
 let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'king';
 let dirty = false;
 let password = '';
@@ -158,7 +158,7 @@ document.addEventListener('click', (e) => {
 
 function show() {
   for (const a of document.querySelectorAll('[data-tab]')) a.classList.toggle('on', a.dataset.tab === tab);
-  const views = { feedback: showFeedback, daily: showDaily, riddles: showMapRiddles,
+  const views = { feedback: showFeedback, notify: showNotify, daily: showDaily, riddles: showMapRiddles,
     stories: showStories, events: showEvents, news: showNews };
   return (views[tab] || (() => showLevels(tab)))();
 }
@@ -1031,6 +1031,92 @@ function showNews() {
     next.id = changed || !n.id ? `n${Date.now().toString(36)}` : n.id;
     await publish('news', next, next.on ? 'Update home message' : 'Hide home message');
   });
+}
+
+// ---------------------------------------------------------------- notifications
+
+const OPEN_CHOICES = {
+  home: 'Home screen', daily: 'Daily Challenge', riddles: 'Riddle map (worlds)', king: 'Outsmart the King',
+  brain: 'Brain Challenge', stories: 'Story Mode', cases: 'Court Cases', event: 'Festival event (if one is on)',
+};
+let notifyDraft = { title: { bn: '', en: '' }, body: { bn: '', en: '' }, open: 'home' };
+try { notifyDraft = JSON.parse(localStorage.getItem('draft_notify')) || notifyDraft; } catch { /* ignore */ }
+
+async function showNotify() {
+  app.innerHTML = '<p class="muted center">Loading…</p>';
+  let d;
+  try {
+    d = await api('admin/notifications');
+  } catch (e) {
+    app.innerHTML = `<div class="errors">Could not load notifications: ${h(e.code)}</div>`;
+    return;
+  }
+  const when = (iso) => new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const n = notifyDraft;
+  app.innerHTML = `
+    <div class="hint">A notification appears on players' phones even when the game is closed. Bengali players get
+      the Bengali text, English players the English text. Keep it short and friendly, and don't send too many —
+      at most one every 6 hours (a few a week is best). Use <b>Send test</b> first: it goes only to test phones
+      (debug builds of the game).</div>
+    ${d.ready ? '' : `<div class="errors">The Firebase sending key is not set up yet. In Cloudflare → this Worker →
+      Settings → Variables and secrets, add a <b>Secret</b> named <b>FIREBASE_SERVICE_ACCOUNT</b> with the whole key
+      file from Firebase (Project settings → Service accounts → Generate new private key).</div>`}
+    <form class="card" id="nform">
+      ${pair('Title', 'title', n.title, { help: 'Up to 65 letters, like “নতুন ধাঁধা এসেছে! 🎉”.' })}
+      ${pair('Message', 'body', n.body, { area: true, rows: 3, help: 'Up to 240 letters.' })}
+      <div class="field"><label>When tapped, open</label>
+        <select data-sel="open">${Object.entries(OPEN_CHOICES).map(([k, v]) => `<option value="${k}" ${n.open === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div id="errors"></div>
+      <div class="actions">
+        <button type="button" id="ntest">Send test</button>
+        <button class="primary" type="submit" ${d.ready ? '' : 'disabled'}>Send to everyone</button>
+      </div>
+      ${d.next_allowed ? `<p class="warn">Next notification to everyone allowed after ${h(when(d.next_allowed))}.</p>` : ''}
+    </form>
+    <div class="card"><h2>Sent <span class="badge">${d.list.length}</span></h2>
+      ${d.list.length ? `<ul class="list fb">${d.list.map((m) => `<li><div class="names">
+        <div class="date">${h(when(m.created))} · ${m.test ? '<b>test</b>' : 'everyone'} · opens ${h(OPEN_CHOICES[m.open] || m.open)} · ${h(m.result || '')}</div>
+        <div class="or">${h(m.title_bn)} · ${h(m.title_en)}</div>
+        <div class="msg">${h(m.body_bn)}\n${h(m.body_en)}</div></div></li>`).join('')}</ul>`
+        : '<p class="muted">Nothing sent yet.</p>'}
+    </div>`;
+  const form = $('#nform');
+  const read = () => readForm(form, { title: {}, body: {}, open: 'home' });
+  form.addEventListener('input', () => {
+    notifyDraft = read();
+    try { localStorage.setItem('draft_notify', JSON.stringify(notifyDraft)); } catch { /* ignore */ }
+  });
+  const send = async (test) => {
+    const m = read();
+    const errors = [];
+    const any = ['bn', 'en'].some((l) => m.title[l] && m.body[l]);
+    if (!any) errors.push('Write a title and a message in Bengali, English or both.');
+    for (const l of ['bn', 'en']) {
+      if (Boolean(m.title[l]) !== Boolean(m.body[l])) errors.push(`The ${l === 'bn' ? 'Bengali' : 'English'} title and message must both be filled (or both empty).`);
+    }
+    if (m.title.bn && !BENGALI.test(m.title.bn + m.body.bn)) errors.push('The Bengali text has no Bengali letters.');
+    if (m.title.en && BENGALI.test(m.title.en + m.body.en)) errors.push('The English text has Bengali letters.');
+    if (!showErrors(errors)) return;
+    if (!test && !confirm('Send this notification to ALL players now? It cannot be taken back.')) return;
+    try {
+      toast('Sending…', 20000);
+      const r = await api('admin/notify', { method: 'POST', body: { ...m, test } });
+      toast(test ? 'Test sent. Check the test phone.' : 'Sent to everyone.');
+      if (!test) {
+        notifyDraft = { title: { bn: '', en: '' }, body: { bn: '', en: '' }, open: 'home' };
+        localStorage.removeItem('draft_notify');
+      }
+      showNotify();
+      return r;
+    } catch (e) {
+      toast(e.code === 'too_soon'
+        ? `Too soon — the next notification to everyone is allowed after ${when(e.next_allowed)}.`
+        : `Could not send: ${e.code} ${e.result || ''}`, 9000);
+      showNotify();
+    }
+  };
+  $('#ntest').onclick = () => send(true);
+  form.addEventListener('submit', (e) => { e.preventDefault(); send(false); });
 }
 
 // ---------------------------------------------------------------- feedback
