@@ -1,9 +1,9 @@
 {
- "id": "",
- "on": false,
  "message": {
-  "bn": "",
-  "en": ""
+  "bn": "পরীক্ষা  message",
+  "en": "Test message"
  },
- "until": ""
+ "on": true,
+ "until": "",
+ "id": "nmxd31p7b"
 }
