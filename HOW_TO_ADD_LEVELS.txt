@@ -23,6 +23,28 @@ RULES
     (King: after level 30, Brain: after level 20), in their own group
     ("New Court" / "New Puzzles" - you can rename it in the panel).
 
+OTHER TABS (all appear in the game without a Play Store update)
+  Daily riddles    Pick a day and write a full riddle. On that day every
+                   player's Daily Challenge is your riddle. Empty days keep
+                   the built-in riddles. Picture optional.
+  Map riddles      New levels for the main riddle map (World 6). 10 full
+                   riddles per level, pictures optional. Only the last level
+                   can be removed.
+  Stories          New Story Mode stories: 2 steps x 3 choices (tick the
+                   clever one), a happy ending, and 4 pictures (step 1,
+                   step 2, happy ending, bad ending). Only the last story
+                   can be removed.
+  Festival events  1-5 quick levels shown on the home screen only between
+                   a first and last day (Durga Puja, Poila Baishakh...).
+  Home message     A pop-up shown once on the home screen. Changing the
+                   text shows it again to everyone.
+
+PICTURES
+  Pick any photo/drawing; the panel shrinks it (WebP, max 1024 px) and
+  uploads it when you publish. Never show the answer in a riddle picture.
+  Draw Gopal as in the game: bald on top with black side hair, tilak,
+  rudraksha mala, turquoise kurta, white chadar.
+
 FEEDBACK
   The "Feedback" tab shows messages players send from More > Send feedback.
   Only you can see them. Delete them with the bin button.
